@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>언어학습 파일 반복 재생기 | 지니맘</title>
+  <meta name="description" content="반복재생 · 5초 앞뒤이동 · 언어학습 최적화 음원 재생기. 지니맘이 만든 엄마표 영어 필수 도구!">
+
+  <!-- 카카오톡 / SNS 미리보기 설정 -->
+  <meta property="og:title" content="🎵 언어학습 파일 반복 재생기 | 지니맘">
+  <meta property="og:description" content="반복재생 · 5초 앞뒤이동 · 언어학습 최적화! 지니맘이 만든 무료 음원 재생기">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://brilliant-brigadeiros-56cf26.netlify.app">
+  <meta property="og:image" content="https://i.imgur.com/Z6ZPIcr.png">
+  <meta property="og:locale" content="ko_KR">
+
+  <!-- 카카오톡 전용 -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="🎵 언어학습 파일 반복 재생기 | 지니맘">
+  <meta name="twitter:description" content="반복재생 · 5초 앞뒤이동 · 언어학습 최적화! 지니맘이 만든 무료 음원 재생기">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px 16px 60px;
+      font-family: 'Segoe UI', sans-serif;
+      color: white;
+    }
+
+    .player-card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 24px;
+      padding: 40px;
+      width: 440px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    h1 { font-size: 1.6rem; margin-bottom: 8px; letter-spacing: -0.5px; }
+
+    .subtitle {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.85rem;
+      margin-bottom: 32px;
+    }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 2px dashed rgba(255,255,255,0.25);
+      border-radius: 16px;
+      padding: 40px 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #e94560;
+      background: rgba(233,69,96,0.08);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .drop-label { font-size: 0.95rem; color: rgba(255,255,255,0.7); }
+    .file-types { font-size: 0.75rem; color: rgba(255,255,255,0.35); margin-top: 6px; }
+
+    /* Media Wrapper */
+    .media-wrapper { display: none; }
+    .media-wrapper.active { display: block; }
+
+    .file-name {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 16px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    video, audio {
+      width: 100%;
+      border-radius: 12px;
+      outline: none;
+      background: rgba(0,0,0,0.3);
+    }
+
+    video { max-height: 220px; object-fit: contain; }
+
+    /* ── 핵심: 5초 앞뒤 컨트롤 ── */
+    .seek-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .seek-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px;
+      padding: 12px 22px;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .seek-btn:hover {
+      background: rgba(233,69,96,0.25);
+      border-color: #e94560;
+      transform: scale(1.06);
+    }
+
+    .seek-btn:active { transform: scale(0.96); }
+
+    .seek-btn span {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.6);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .seek-divider {
+      width: 1px;
+      height: 48px;
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* Loop badge */
+    .loop-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 20px;
+      background: rgba(233,69,96,0.15);
+      border: 1px solid rgba(233,69,96,0.4);
+      color: #ff7895;
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .loop-dot {
+      width: 8px; height: 8px;
+      background: #e94560;
+      border-radius: 50%;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* Flash feedback */
+    .flash {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(233,69,96,0.85);
+      color: white;
+      font-size: 1.4rem;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 16px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 999;
+    }
+    .flash.show { opacity: 1; }
+
+    .change-btn {
+      display: block;
+      width: 100%;
+      margin-top: 18px;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .change-btn:hover {
+      border-color: rgba(255,255,255,0.5);
+      color: white;
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* Keyboard hint */
+    .key-hint {
+      margin-top: 16px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.3);
+    }
+    .key-hint kbd {
+      background: rgba(255,255,255,0.1);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* 브랜드 헤더 */
+    .brand-header { margin-bottom: 28px; }
+
+    .brand-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #e94560, #c0392b);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .brand-header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .brand-header .subtitle {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.82rem;
+      margin-bottom: 0;
+      letter-spacing: 0.3px;
+    }
+
+    /* Copyright 푸터 */
+    .copyright {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .copy-divider {
+      display: block;
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+      margin: 0 auto 14px;
+    }
+
+    .copyright p {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.6;
+    }
+
+    .copy-text {
+      font-size: 0.72rem !important;
+      color: rgba(255,255,255,0.25) !important;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── 하단 메뉴바 ── */
+    .bottom-nav {
+      width: 440px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 0;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+      border: none;
+    }
+
+    .profile-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: white;
+      flex: 0 0 auto;
+      width: auto;
+      padding: 10px 16px;
+    }
+    .profile-btn:hover {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.4);
+    }
+
+    .nav-divider {
+      width: 1px;
+      height: 50px;
+      background: rgba(255,255,255,0.15);
+      flex-shrink: 0;
+    }
+
+    .coupang-search {
+      flex: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      line-height: 0;
+    }
+
+    .coupang-search a img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    /* ── 쿠팡 섹션 ── */
+    .coupang-section {
+      width: 440px;
+      margin-top: 20px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .coupang-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+
+    .coupang-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .product-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: white;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .product-card:hover {
+      background: rgba(233,69,96,0.12);
+      border-color: rgba(233,69,96,0.35);
+      transform: translateY(-2px);
+    }
+
+    .product-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .product-info { flex: 1; }
+
+    .product-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .product-price {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 6px;
+    }
+
+    .product-cta {
+      font-size: 0.75rem;
+      color: #ff7895;
+      font-weight: 600;
+    }
+
+    .coupang-disclaimer {
+      margin-top: 14px;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.2);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<div class="player-card">
+  <div class="brand-header">
+    <div class="brand-badge">엄마표 영어</div>
+    <h1>필수 음원 재생기</h1>
+    <p class="subtitle">반복 재생 · 5초 앞뒤 이동 · 언어학습 최적화</p>
+  </div>
+
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" accept=".mp3,.mp4,.wav,.ogg,.webm,.m4a,.aac,.flac,.mov,.avi,.mkv">
+    <div class="drop-icon">🎵</div>
+    <div class="drop-label">클릭하거나 파일을 여기에 끌어다 놓으세요</div>
+    <div class="file-types">MP3 · MP4 · WAV · OGG · WEBM · M4A 등</div>
+  </div>
+
+  <div class="media-wrapper" id="mediaWrapper">
+    <div class="file-name" id="fileName"></div>
+
+    <video id="videoPlayer" controls loop style="display:none"></video>
+    <audio id="audioPlayer" controls loop style="display:none"></audio>
+
+    <!-- 5초 앞뒤 버튼 -->
+    <div class="seek-controls">
+      <button class="seek-btn" id="btnBack" title="한 번 클릭: 멈춤/재생 | 더블클릭: 5초 뒤로">
+        ⏪
+        <span>−5초</span>
+      </button>
+      <div class="seek-divider"></div>
+      <button class="seek-btn" id="btnForward" title="한 번 클릭: 멈춤/재생 | 더블클릭: 5초 앞으로">
+        ⏩
+        <span>+5초</span>
+      </button>
+    </div>
+
+    <div class="loop-status">
+      <span class="loop-dot"></span>
+      반복 재생 중
+    </div>
+
+    <button class="change-btn" onclick="resetPlayer()">↩ 다른 파일 선택</button>
+
+    <div class="key-hint">
+      클릭: 멈춤/재생 &nbsp;|&nbsp; 더블클릭: 5초 이동 &nbsp;|&nbsp; <kbd>←</kbd> <kbd>→</kbd> 5초 이동
+    </div>
+  </div>
+
+  <!-- Copyright 푸터 -->
+  <div class="copyright">
+    <span class="copy-divider"></span>
+    <p>🎵 엄마표 영어 필수 음원 재생기</p>
+    <p class="copy-text">© 2026. 지니맘. All rights reserved.</p>
+  </div>
+</div>
+
+<!-- 하단 메뉴바 -->
+<div class="bottom-nav">
+  <a class="nav-btn profile-btn" href="https://litt.ly/dodo_list_" target="_blank" rel="noopener">
+    👩‍💼 지니맘 소개
+  </a>
+  <div class="nav-divider"></div>
+  <div class="coupang-search">
+    <a href="https://link.coupang.com/a/d6y1f8" target="_blank" referrerpolicy="unsafe-url">
+      <img src="https://ads-partners.coupang.com/banners/973322?subId=&traceId=V0-301-969b06e95b87326d-I973322&w=320&h=50" alt="쿠팡 골드박스">
+    </a>
+  </div>
+</div>
+
+<!-- 쿠팡 광고 섹션 -->
+<div class="coupang-section" id="coupang-section">
+  <div class="coupang-label">📚 지니맘 추천 교재 · 교구</div>
+  <div class="coupang-grid">
+
+    <!-- ✏️ 상품 1 -->
+    <a class="product-card" href="https://link.coupang.com/a/dX52Gr" target="_blank" rel="noopener sponsored">
+      <div class="product-thumb">
+        <img src="https://thumbnail15.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/19fd/327345a89b9b5785355eda558d14b43e770f073f40aec60e556e9f769775.png" alt="롱맨 그래머 멘토 조이 joy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="thumb-fallback" style="display:none">📖</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">롱맨 그래머 멘토 조이 joy</div>
+        <div class="product-price">쿠팡에서 확인하기</div>
+        <div class="product-cta">구매하러 가기 →</div>
+      </div>
+    </a>
+
+    <!-- ✏️ 상품 2 -->
+    <a class="product-card" href="https://link.coupang.com/a/dX56oq" target="_blank" rel="noopener sponsored">
+      <div class="product-thumb">
+        <img src="https://thumbnail2.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2018/08/06/14/6/cb277da3-3100-46d8-a9d0-d0879449c15f.jpg" alt="My First Dictionary 세이펜 버전" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="thumb-fallback" style="display:none">📚</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">My First Dictionary (세이펜 버전)</div>
+        <div class="product-price">쿠팡에서 확인하기</div>
+        <div class="product-cta">구매하러 가기 →</div>
+      </div>
+    </a>
+
+    <!-- ✏️ 상품 3 -->
+    <a class="product-card" href="https://link.coupang.com/a/dX6a6I" target="_blank" rel="noopener sponsored">
+      <div class="product-thumb">
+        <img src="https://t4a.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/2024/07/23/15/0/64e438be-8295-4a12-a054-8d27c7147143.jpg" alt="벨킨 사운드폼 미니 어린이용 무선 온이어 헤드폰" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <div class="thumb-fallback" style="display:none">🎧</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">벨킨 사운드폼 미니 어린이용 무선 온이어 헤드폰</div>
+        <div class="product-price">쿠팡에서 확인하기</div>
+        <div class="product-cta">구매하러 가기 →</div>
+      </div>
+    </a>
+
+  </div>
+  <p class="coupang-disclaimer">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+
+<!-- Flash 피드백 -->
+<div class="flash" id="flash"></div>
+
+<script>
+  const fileInput   = document.getElementById('fileInput');
+  const dropZone    = document.getElementById('dropZone');
+  const mediaWrapper = document.getElementById('mediaWrapper');
+  const videoPlayer = document.getElementById('videoPlayer');
+  const audioPlayer = document.getElementById('audioPlayer');
+  const fileNameEl  = document.getElementById('fileName');
+  const flashEl     = document.getElementById('flash');
+
+  let activePlayer = null;
+  let flashTimer   = null;
+
+  // ── 파일 선택 ──
+  fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
+
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) loadFile(file);
+  });
+
+  function loadFile(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const isVideo = file.type.startsWith('video/');
+
+    fileNameEl.textContent = file.name;
+    dropZone.style.display = 'none';
+    mediaWrapper.classList.add('active');
+
+    if (isVideo) {
+      videoPlayer.style.display = 'block';
+      audioPlayer.style.display = 'none';
+      videoPlayer.src = url;
+      videoPlayer.play();
+      activePlayer = videoPlayer;
+    } else {
+      audioPlayer.style.display = 'block';
+      videoPlayer.style.display = 'none';
+      audioPlayer.src = url;
+      audioPlayer.play();
+      activePlayer = audioPlayer;
+    }
+  }
+
+  // ── 5초 이동 ──
+  function seek(sec) {
+    if (!activePlayer) return;
+    activePlayer.currentTime = Math.max(0, Math.min(activePlayer.duration || 0, activePlayer.currentTime + sec));
+    showFlash(sec > 0 ? `+${sec}초 ⏩` : `${sec}초 ⏪`);
+  }
+
+  // ── 싱글/더블클릭 처리 ──
+  function setupSeekBtn(btnId, sec) {
+    const btn = document.getElementById(btnId);
+    let clickTimer = null;
+
+    btn.addEventListener('click', () => {
+      // 더블클릭 대기 중이면 무시 (더블클릭 핸들러가 처리)
+      if (clickTimer) return;
+      clickTimer = setTimeout(() => {
+        clickTimer = null;
+        // 싱글클릭 → 멈춤/재생 토글
+        if (!activePlayer) return;
+        if (activePlayer.paused) {
+          activePlayer.play();
+          showFlash('▶ 재생');
+        } else {
+          activePlayer.pause();
+          showFlash('⏸ 멈춤');
+        }
+      }, 250);
+    });
+
+    btn.addEventListener('dblclick', () => {
+      clearTimeout(clickTimer);
+      clickTimer = null;
+      seek(sec);
+    });
+  }
+
+  setupSeekBtn('btnBack',    -5);
+  setupSeekBtn('btnForward',  5);
+
+  function showFlash(msg) {
+    flashEl.textContent = msg;
+    flashEl.classList.add('show');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => flashEl.classList.remove('show'), 700);
+  }
+
+  // ── 키보드 단축키 ──
+  document.addEventListener('keydown', e => {
+    if (!activePlayer) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); seek(5);  }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); seek(-5); }
+  });
+
+  // ── 리셋 ──
+  function resetPlayer() {
+    videoPlayer.pause(); videoPlayer.src = '';
+    audioPlayer.pause(); audioPlayer.src = '';
+    activePlayer = null;
+    mediaWrapper.classList.remove('active');
+    dropZone.style.display = 'block';
+    fileInput.value = '';
+  }
+</script>
+
+</body>
+</html>
